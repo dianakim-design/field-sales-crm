@@ -1,0 +1,41 @@
+/* Design tokens. Warm neutrals only: no cool greys, no pure black, no pure-white page. */
+:root {
+  /* Neutrals */
+  --bg: #FAF7F2;          /* page */
+  --surface: #FFFFFF;     /* cards, sheets, inputs that lift */
+  --card: #F5F1EA;        /* tan fills: inputs, chips selected, monogram */
+  --line: #E8E2D9;        /* hairlines */
+  --dim: #D9D2C7;         /* sheet backdrop */
+
+  /* Ink */
+  --ink: #1A1815;         /* headings, primary buttons */
+  --ink-medium: #5A5249;  /* body */
+  --ink-muted: #776D62;   /* secondary text */
+  --ink-soft: #B3A99D;    /* captions, placeholders */
+
+  /* Accent: one color, used sparingly (progress, checkbox, overdue, primary button stroke) */
+  --rose: #E8614D;
+  --rose-deep: #C75D49;
+  --rose-soft: #FCE9E2;
+  --rose-mist: #FDF4F0;
+
+  /* Priority */
+  --p1: #E8614D; --p1-soft: #FCE9E2;
+  --p2: #C98B3C; --p2-soft: #F7EEDD;
+  --p3: #6FAD8A; --p3-soft: #E1F0E8;
+  --p4: #B3A99D; --p4-soft: #F0EBE3;
+
+  /* Radii */
+  --r-chip: 10px;   /* chips, inputs */
+  --r-card: 16px;   /* cards, inset groups */
+  --r-sheet: 14px;  /* sheet top corners */
+  --r-pill: 999px;  /* all buttons */
+
+  /* Shadows (warm) */
+  --shadow-sm: 0 1px 2px rgba(26, 24, 21, 0.04);
+  --shadow-md: 0 4px 16px rgba(26, 24, 21, 0.06);
+  --shadow-lg: 0 24px 60px rgba(26, 24, 21, 0.10);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

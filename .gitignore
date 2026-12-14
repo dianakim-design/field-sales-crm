@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+# Every env file except the example stays out of git.
+.env*
+!.env.example
+.vercel
+.DS_Store
+/out
+/build
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*

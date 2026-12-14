@@ -1,0 +1,22 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { ACCESS_COOKIE, hasAccess } from "@/lib/access";
+
+/** Password gate: without the access cookie, pages go to /unlock and other requests get 401. */
+export async function proxy(request: NextRequest) {
+  if (await hasAccess(request.cookies.get(ACCESS_COOKIE)?.value)) return NextResponse.next();
+
+  const isPage = request.method === "GET" && request.headers.get("accept")?.includes("text/html");
+  if (!isPage) return new NextResponse("Sign in first.", { status: 401 });
+
+  const url = request.nextUrl.clone();
+  url.pathname = "/unlock";
+  url.search = "";
+  const next = request.nextUrl.pathname + request.nextUrl.search;
+  if (next !== "/") url.searchParams.set("next", next);
+  return NextResponse.redirect(url);
+}
+
+export const config = {
+  // Everything except the sign-in screen and static files it needs.
+  matcher: ["/((?!unlock|_next/static|_next/image|favicon.ico).*)"],
+};
