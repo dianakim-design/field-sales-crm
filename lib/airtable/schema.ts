@@ -68,6 +68,7 @@ export const REASON_OPTIONS = [
   "Custom brand model",
   "Replace studio shoots",
   "Style variation",
+  "Color variation",
   "Faster turnaround",
   "Lower cost",
   "Launch assets",

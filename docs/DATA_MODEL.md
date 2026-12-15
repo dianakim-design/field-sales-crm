@@ -37,7 +37,7 @@ Note: Airtable's primary field (first column) can't be a link or a select. Visit
 | Type | Single select | Walk-in, Call, Email, Instagram |
 | Decision maker | Single select | Yes, No, Unknown |
 | Interest | Single select | High, Medium, Low |
-| Reasons | Multiple select | Detail accuracy, Batch collection shoots, Custom brand model, Replace studio shoots, Style variation, Faster turnaround, Lower cost, Launch assets |
+| Reasons | Multiple select | Detail accuracy, Batch collection shoots, Custom brand model, Replace studio shoots, Style variation, Color variation, Faster turnaround, Lower cost, Launch assets |
 | Objections | Multiple select | Price, AI concern, Accuracy, Timing, Needs approval |
 | Note | Long text | |
 

@@ -38,7 +38,7 @@ Sections and fields, in order:
 - **Contact**
   - Met the decision maker? Segmented: Yes / No / Unknown (single)
   - Interest level: Segmented: High / Medium / Low (single)
-  - Why they're interested (multi, checkbox chips): Detail accuracy, Batch collection shoots, Custom brand model, Replace studio shoots, Style variation, Faster turnaround, Lower cost, Launch assets
+  - Why they're interested (multi, checkbox chips): Detail accuracy, Batch collection shoots, Custom brand model, Replace studio shoots, Style variation, Color variation, Faster turnaround, Lower cost, Launch assets
   - Objections (multi, checkbox chips): Price, AI concern, Accuracy, Timing, Needs approval
 - **Follow-up**
   - Next step (single, required): Generate demo samples, Send intro email, Call / meeting, Revisit store, Nurture
