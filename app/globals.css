@@ -59,6 +59,30 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
+  /* Nothing scrolls sideways. clip, not hidden, so sticky elements keep working. */
+  overflow-x: clip;
+}
+
+/* iOS zooms into any field under 16px. Keep every control at 16px or more instead of
+   turning zoom off in the viewport, which people need for reading. */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+
+/* iOS gives date fields their own minimum width and centered text, which pushed the
+   Log visit sheet wider than the screen. Make them behave like the other fields. */
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  min-height: calc(1.5em + 30px);
+}
+input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 /* Date fields use our own calendar icon; the native picker stays tappable across the whole field. */

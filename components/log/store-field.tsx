@@ -122,7 +122,7 @@ export function StoreField({ businesses, text, choice, onChange, locked, error }
         onBlur={() => setFocused(false)}
         onKeyDown={onKeyDown}
         className={cn(
-          "w-full rounded-chip border bg-card px-3.5 py-[14px] text-base text-ink placeholder:text-ink-soft",
+          "block w-full min-w-0 max-w-full rounded-chip border bg-card px-3.5 py-[14px] text-base text-ink placeholder:text-ink-soft",
           "outline-none transition-[border-color,box-shadow] duration-200 ease-brand focus:border-ink focus:shadow-[0_0_0_0.5px_var(--ink)]",
           error ? "border-rose" : "border-line",
         )}

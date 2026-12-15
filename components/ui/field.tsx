@@ -2,7 +2,7 @@ import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttri
 import { cn } from "@/lib/cn";
 
 const control = cn(
-  "w-full rounded-chip border border-line bg-card px-3.5 py-[14px] text-base text-ink placeholder:text-ink-soft",
+  "block w-full min-w-0 max-w-full rounded-chip border border-line bg-card px-3.5 py-[14px] text-base text-ink placeholder:text-ink-soft",
   "outline-none transition-[border-color,box-shadow] duration-200 ease-brand",
   "focus:border-ink focus:shadow-[0_0_0_0.5px_var(--ink)]",
 );
@@ -28,7 +28,7 @@ export function Field({ label, hideLabel, icon, iconSide = "right", className, i
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
-    <div className={className}>
+    <div className={cn("min-w-0", className)}>
       {hideLabel ? (
         <label htmlFor={inputId} className="sr-only">
           {label}
@@ -38,7 +38,7 @@ export function Field({ label, hideLabel, icon, iconSide = "right", className, i
           {label}
         </Label>
       )}
-      <div className="relative">
+      <div className="relative min-w-0">
         {icon && (
           <span
             aria-hidden
@@ -66,7 +66,7 @@ export function TextArea({ label, className, id, rows = 4, ...props }: TextAreaP
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
-    <div className={className}>
+    <div className={cn("min-w-0", className)}>
       <Label htmlFor={inputId} required={props.required}>
         {label}
       </Label>

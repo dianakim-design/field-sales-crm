@@ -11,7 +11,7 @@ type SegmentedProps<T extends string> = {
 
 export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-chip bg-card p-[3px]">
+    <div role="radiogroup" aria-label={label} className="flex w-full min-w-0 rounded-chip bg-card p-[3px]">
       {options.map((option) => {
         const selected = option === value;
         return (
@@ -22,7 +22,7 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
             aria-checked={selected}
             onClick={() => onChange(option)}
             className={cn(
-              "min-h-11 flex-1 rounded-[8px] border px-2 text-[15px] transition-[background-color,box-shadow,color] duration-200 ease-brand",
+              "min-h-11 min-w-0 flex-1 rounded-[8px] border px-2 text-[15px] leading-tight break-words transition-[background-color,box-shadow,color] duration-200 ease-brand",
               "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink",
               selected
                 ? "border-line bg-surface font-semibold text-ink shadow-sm"

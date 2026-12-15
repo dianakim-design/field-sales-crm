@@ -19,7 +19,7 @@ export function Chip({ label, selected, onToggle, multi = false }: ChipProps) {
       aria-checked={selected}
       onClick={onToggle}
       className={cn(
-        "inline-flex min-h-11 items-center gap-2 rounded-chip px-3.5 text-[15px] transition-colors duration-200 ease-brand",
+        "inline-flex min-h-11 max-w-full items-center gap-2 rounded-chip px-3.5 py-2 text-left text-[15px] leading-snug transition-colors duration-200 ease-brand",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
         selected
           ? "border-[1.5px] border-ink bg-card font-semibold text-ink"
@@ -37,7 +37,7 @@ export function Chip({ label, selected, onToggle, multi = false }: ChipProps) {
           {selected && <Check size={11} strokeWidth={3} />}
         </span>
       )}
-      {label}
+      <span className="min-w-0 break-words">{label}</span>
     </button>
   );
 }
