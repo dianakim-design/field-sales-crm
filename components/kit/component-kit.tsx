@@ -30,7 +30,7 @@ export function ComponentKit() {
   const [rings, setRings] = useState<Record<string, boolean>>({ P2: true });
 
   return (
-    <div className="space-y-8 px-5 pt-[max(20px,env(safe-area-inset-top))]">
+    <div className="space-y-8 px-5 pt-[calc(20px+var(--safe-top))]">
       <h1 className="pt-4 text-[34px] leading-tight font-bold tracking-[-0.02em] text-ink">Component kit</h1>
 
       <section>

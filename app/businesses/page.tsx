@@ -7,7 +7,7 @@ import { getBusinessList } from "@/lib/data";
 
 export default function BusinessesPage() {
   return (
-    <div className="px-5 pt-[max(20px,env(safe-area-inset-top))]">
+    <div className="px-5 pt-[calc(20px+var(--safe-top))]">
       <h1 className="pt-4 pb-5 text-[34px] leading-tight font-bold tracking-[-0.02em] text-ink">Businesses</h1>
       <Suspense fallback={<ListSkeleton withSearch rows={8} />}>
         <BusinessesData />

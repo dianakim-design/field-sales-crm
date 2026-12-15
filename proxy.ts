@@ -17,6 +17,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the sign-in screen and static files it needs.
-  matcher: ["/((?!unlock|_next/static|_next/image|favicon.ico).*)"],
+  // Everything except the sign-in screen, static files, and the manifest and icons, which phones
+  // fetch on their own without the sign-in cookie when the app is added to the home screen.
+  matcher: ["/((?!unlock|_next/static|_next/image|manifest.webmanifest|icon/|apple-icon).*)"],
 };

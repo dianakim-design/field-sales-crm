@@ -8,7 +8,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
     console.error(error);
   }, [error]);
   return (
-    <div className="px-5 pt-[max(20px,env(safe-area-inset-top))]">
+    <div className="px-5 pt-[calc(20px+var(--safe-top))]">
       <ErrorState onRetry={retry} />
     </div>
   );

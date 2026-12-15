@@ -137,7 +137,7 @@ export function TodayScreen({ data, failed = false }: TodayScreenProps) {
   }
 
   return (
-    <div className="px-5 pt-[max(20px,env(safe-area-inset-top))]">
+    <div className="px-5 pt-[calc(20px+var(--safe-top))]">
       <header className="flex items-start justify-between gap-4 pt-4 pb-5">
         <div>
           <h1 className="text-[34px] leading-tight font-bold tracking-[-0.02em] text-ink">Today</h1>

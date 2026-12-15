@@ -73,7 +73,7 @@ export function Sheet({ title, subtitle, onClose, children, footer }: SheetProps
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative flex max-h-[92dvh] flex-col rounded-t-sheet bg-surface shadow-lg outline-none transition-transform duration-300 ease-brand starting:translate-y-full"
+        className="relative flex max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-12px))] flex-col rounded-t-sheet bg-surface shadow-lg outline-none transition-transform duration-300 ease-brand starting:translate-y-full"
       >
         <div className="flex justify-center pt-2 pb-1">
           <span aria-hidden className="h-[5px] w-9 rounded-pill bg-line" />

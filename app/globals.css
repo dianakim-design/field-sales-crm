@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* Top inset under the status bar or notch. The demo banner takes it over when shown. */
+:root {
+  --safe-top: env(safe-area-inset-top);
+}
+
 /* Map design tokens into Tailwind. Default palette is cleared so only tokens can be used. */
 @theme inline {
   --color-*: initial;

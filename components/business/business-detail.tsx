@@ -22,7 +22,7 @@ export function BusinessDetailView({ detail, from }: Props) {
   const latestReasons = visits.find((v) => v.reasons.length > 0)?.reasons ?? [];
 
   return (
-    <div className="px-5 pt-[max(8px,env(safe-area-inset-top))]">
+    <div className="px-5 pt-[calc(8px+var(--safe-top))]">
       <div className="flex items-center justify-between">
         <BackLink from={from} />
         <div className="-mr-2 flex items-center">
@@ -224,7 +224,7 @@ function VisitRow({ visit: v }: { visit: Visit }) {
 /** The database couldn't be reached: keep the way back, show the error with Try again. */
 export function DetailError({ from }: { from: Props["from"] }) {
   return (
-    <div className="px-5 pt-[max(8px,env(safe-area-inset-top))]">
+    <div className="px-5 pt-[calc(8px+var(--safe-top))]">
       <div className="flex items-center">
         <BackLink from={from} />
       </div>
@@ -235,7 +235,7 @@ export function DetailError({ from }: { from: Props["from"] }) {
 
 export function DetailSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading business" className="animate-pulse px-5 pt-[max(8px,env(safe-area-inset-top))]">
+    <div aria-busy="true" aria-label="Loading business" className="animate-pulse px-5 pt-[calc(8px+var(--safe-top))]">
       <div className="h-11" />
       <div className="flex flex-col items-center pt-2">
         <div className="size-[72px] rounded-full bg-card" />
