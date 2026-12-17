@@ -27,6 +27,7 @@ import {
   REASON_OPTIONS,
 } from "@/lib/airtable/schema";
 import { dateFromKey, formatLongDate, formatTime, type DayKey } from "@/lib/dates";
+import { suggestNextStep } from "@/lib/next-step-rule";
 import { suggestPriority } from "@/lib/priority-rule";
 import type { BusinessListItem, DecisionMaker, Interest, Priority } from "@/lib/types";
 import { useTodayKey } from "@/lib/use-today-key";
@@ -162,7 +163,9 @@ function LogVisitForm({
   const [interest, setInterest] = useState<Interest | null>(null);
   const [reasons, setReasons] = useState<string[]>([]);
   const [objections, setObjections] = useState<string[]>([]);
-  const [nextStep, setNextStep] = useState<string | null>(null);
+  // Null means "use the suggestion". Once the rep picks (or clears) a step, their choice wins.
+  // `over` is the suggestion that was showing when they picked, to tell "changed" from "picked first".
+  const [pickedStep, setPickedStep] = useState<{ step: string | null; over: string | null } | null>(null);
   const [due, setDue] = useState<DayKey | null>(null);
   // Null means "use the suggestion". Once the rep picks a cell, their choice wins.
   const [pickedPriority, setPickedPriority] = useState<Priority | null>(null);
@@ -170,6 +173,14 @@ function LogVisitForm({
 
   const suggestion = suggestPriority(decisionMaker, interest);
   const priority = pickedPriority ?? suggestion?.priority ?? null;
+
+  const stepSuggestion = suggestNextStep(objections);
+  const nextStep = pickedStep ? pickedStep.step : (stepSuggestion?.step ?? null);
+
+  function pickStep(step: string | null) {
+    setPickedStep({ step, over: stepSuggestion?.step ?? null });
+    if (step && errors.nextStep) setErrors((er) => ({ ...er, nextStep: undefined }));
+  }
 
   function resolveBusiness() {
     if (locked) return { kind: "existing" as const, id: locked.id };
@@ -269,12 +280,20 @@ function LogVisitForm({
               label="Next step"
               options={NEXT_STEPS}
               value={nextStep}
-              onChange={(v) => {
-                setNextStep(v);
-                if (v && errors.nextStep) setErrors((er) => ({ ...er, nextStep: undefined }));
-              }}
+              onChange={pickStep}
             />
-            {errors.nextStep && <p className="mt-2 text-[13px] text-rose-deep">{errors.nextStep}</p>}
+            {errors.nextStep && !nextStep ? (
+              <p className="mt-2 text-[13px] text-rose-deep">{errors.nextStep}</p>
+            ) : (
+              stepSuggestion && (
+                <NextStepHint
+                  suggestion={stepSuggestion}
+                  current={nextStep}
+                  pickedOver={pickedStep?.over ?? null}
+                  onApply={() => pickStep(stepSuggestion.step)}
+                />
+              )
+            )}
           </Question>
         </div>
         <div data-error={!!errors.due}>
@@ -303,6 +322,46 @@ function LogVisitForm({
         </p>
       </FormSection>
     </form>
+  );
+}
+
+/**
+ * Hint under the next step chips, in the same style as the priority hint:
+ * - showing the suggestion: "Suggested from AI concern"
+ * - the rep changed it while it showed: "Changed from <step>, suggested from AI concern"
+ * - the rep had picked before the suggestion appeared (or cleared it): "Suggested: <step>" with Apply
+ */
+function NextStepHint({
+  suggestion,
+  current,
+  pickedOver,
+  onApply,
+}: {
+  suggestion: { step: string; reason: string };
+  current: string | null;
+  pickedOver: string | null;
+  onApply: () => void;
+}) {
+  const className = "mt-2 px-1 text-[13px] text-ink-muted";
+  if (current === suggestion.step) return <p className={className}>Suggested from {suggestion.reason}</p>;
+  if (current && pickedOver === suggestion.step) {
+    return (
+      <p className={className}>
+        Changed from {suggestion.step}, suggested from {suggestion.reason}
+      </p>
+    );
+  }
+  return (
+    <p className={className}>
+      Suggested: {suggestion.step}{" "}
+      <button
+        type="button"
+        onClick={onApply}
+        className="-my-2 inline-flex min-h-11 items-center px-1 font-semibold text-rose-deep underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+      >
+        Apply
+      </button>
+    </p>
   );
 }
 

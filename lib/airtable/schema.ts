@@ -57,6 +57,7 @@ export const NEXT_STEPS = [
   "Call / meeting",
   "Revisit store",
   "Nurture",
+  "Propose small batch project",
 ] as const;
 
 // Select options. Must match the base exactly.

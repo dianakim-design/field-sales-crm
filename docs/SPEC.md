@@ -43,7 +43,8 @@ Sections and fields, in order:
   - Why they're interested (multi, checkbox chips): Detail accuracy, Batch collection shoots, Custom brand model, Replace studio shoots, Style variation, Color variation, Faster turnaround, Lower cost, Launch assets
   - Objections (multi, checkbox chips): Price, AI concern, Accuracy, Timing, Needs approval
 - **Follow-up**
-  - Next step (single, required): Generate demo samples, Send intro email, Call / meeting, Revisit store, Nurture
+  - Next step (single, required): Generate demo samples, Send intro email, Call / meeting, Revisit store, Nurture, Propose small batch project
+    - Suggested from objections by the next step rule below: preselected when the rep hasn't picked a step yet, with a hint under the chips in the priority hint style.
   - Due (required): Segmented Today / Tomorrow / Next week, plus a date field with a calendar icon
 - **Priority**
   - Four connected cells P1 / P2 / P3 / P4 with a one-line description each. One is preselected by the rule below and the rep can change it.
@@ -61,6 +62,15 @@ Then close the sheet and show a toast: "Visit saved."
 | Yes | P1 | P2 | P3 |
 | No / Unknown | P2 | P3 | P4 |
 Descriptions: P1 "Met decision maker", P2 "Follow up", P3 "Weak", P4 "No fit".
+
+#### Next step rule (suggested, editable)
+In the field, "AI concern" was best answered by proposing a small batch project on a few of the store's own products, so they can judge the output before committing. The rule lives in `lib/next-step-rule.ts` as a small table, so more rows can be added later.
+| Objection | Suggested next step |
+| --- | --- |
+| AI concern | Propose small batch project |
+- The rep hasn't picked a step: ticking AI concern preselects "Propose small batch project", hint "Suggested from AI concern". Unticking it before picking clears the preselection.
+- The rep picks another step while the suggestion shows: their choice wins, hint "Changed from Propose small batch project, suggested from AI concern".
+- The rep had already picked a step before ticking AI concern: nothing changes; hint "Suggested: Propose small batch project" with an "Apply" link that picks it.
 
 ### 3. Business detail (`/business/[id]`)
 - Top bar: back ("‹ Today" or "‹ Businesses"), on the right a ⋯ menu (Archive, Delete) and "Edit".

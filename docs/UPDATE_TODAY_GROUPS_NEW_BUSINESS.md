@@ -68,3 +68,27 @@ Docs
 Check: create a business with only a name in sandbox mode, add a follow-up, see it on Today in the
 right group; Skip path works; read-only demo shows the friendly write-blocked message; typing an
 existing name shows the match.
+
+## Part 3 — Suggested next step from objections
+
+Why: in the field, "AI concern" was best answered by proposing a small batch project on a few of the
+store's own products, so they could judge the output before committing. The log should nudge that
+play the same way it already suggests priority (see lib/priority-rule.ts).
+
+- Add "Propose small batch project" to NEXT_STEPS in lib/airtable/schema.ts (and to the Airtable
+  "Action" usage notes in docs/DATA_MODEL.md; Action is single line text, so no schema change).
+- New lib/next-step-rule.ts: `suggestNextStep(objections)` returns
+  `{ step: "Propose small batch project", reason: "AI concern" }` when objections include
+  "AI concern", otherwise null. Keep it a small table so more rules can be added later.
+- Log visit sheet, Follow-up section: when a suggestion exists and the rep hasn't picked a next
+  step yet, preselect it and show a hint under the chips, same style as the priority hint:
+  "Suggested from AI concern". If the rep picks another step, their choice wins and the hint reads
+  "Changed from Propose small batch project, suggested from AI concern". If AI concern is
+  unchecked before the rep picks, clear the preselection.
+- Do not change anything when the rep already picked a step before ticking AI concern; just show
+  the hint "Suggested: Propose small batch project" with a tap-to-apply link.
+- Sandbox seed: no change needed.
+- Update docs/SPEC.md (Log visit → Follow-up) with the rule.
+
+Check: tick AI concern on a new log → next step preselects with the hint; pick another step → hint
+changes; untick AI concern → preselection clears; works in sandbox and Airtable modes.

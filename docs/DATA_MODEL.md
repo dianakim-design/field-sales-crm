@@ -44,7 +44,7 @@ Note: Airtable's primary field (first column) can't be a link or a select. Visit
 ## Follow-ups
 | Field | Type | Options / notes |
 | --- | --- | --- |
-| Action | Single line text | Primary field. Airtable can't make a select the primary field. Log visit picks one of: Generate demo samples, Send intro email, Call / meeting, Revisit store, Nurture. The first follow-up of a business added from the Businesses tab is free text (one line, 120 characters at most). |
+| Action | Single line text | Primary field. Airtable can't make a select the primary field. Log visit picks one of: Generate demo samples, Send intro email, Call / meeting, Revisit store, Nurture, Propose small batch project (the last one is suggested when a visit has the AI concern objection; no schema change, since Action is text). The first follow-up of a business added from the Businesses tab is free text (one line, 120 characters at most). |
 | Business | Link to Businesses | one record |
 | Due | Date with time | time optional |
 | Done | Checkbox | |
