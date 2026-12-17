@@ -11,7 +11,7 @@ import {
   PRODUCT_CATEGORY_OPTIONS,
   REASON_OPTIONS,
 } from "./airtable/schema";
-import type { BusinessInput, LogVisitInput } from "./data-api";
+import type { BusinessInput, LogVisitInput, NewBusinessInput, NewFollowUpInput } from "./data-api";
 
 // Input checks shared by both data sources (Airtable on the server, the sandbox in the browser),
 // so a save is accepted or refused the same way in every mode.
@@ -78,6 +78,42 @@ export function checkBusinessInput(input: BusinessInput): { error: string } | { 
       demoFocus: pickAll(input.demoFocus, DEMO_FOCUS_OPTIONS),
     },
   };
+}
+
+export type CheckedNewBusiness = {
+  name: string;
+  contactName: string | null;
+  role: string | null;
+  productCategories: string[];
+  businessType: string | null;
+};
+
+/** New business from the Businesses tab. The name is trimmed and required. */
+export function checkNewBusiness(input: NewBusinessInput): { error: string } | { value: CheckedNewBusiness } {
+  const name = text(input?.name, 120).replace(/\s+/g, " ");
+  if (!name) return { error: "Add a brand name." };
+  return {
+    value: {
+      name,
+      contactName: text(input.contactName) || null,
+      role: text(input.role) || null,
+      productCategories: pickAll(input.productCategories, PRODUCT_CATEGORY_OPTIONS),
+      businessType: pick(input.businessType, BUSINESS_TYPE_OPTIONS),
+    },
+  };
+}
+
+export type CheckedFollowUp = { businessId: string; action: string; due: string };
+
+/** A follow-up on its own. The action is free text here, one line. */
+export function checkFollowUp(input: NewFollowUpInput): { error: string } | { value: CheckedFollowUp } {
+  const businessId = typeof input?.businessId === "string" ? input.businessId : "";
+  if (!businessId) return { error: "That business no longer exists." };
+  const action = text(input.action, 120).replace(/\s+/g, " ");
+  if (!action) return { error: "Add an action." };
+  const due = new Date(input.due);
+  if (Number.isNaN(due.getTime())) return { error: "Pick a due date." };
+  return { value: { businessId, action, due: due.toISOString() } };
 }
 
 export type CheckedVisit = {

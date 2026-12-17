@@ -2,15 +2,18 @@ import { STATUS } from "@/lib/airtable/schema";
 import type {
   ActionResult,
   BusinessInput,
+  CreateBusinessResult,
   DataApi,
   LoadBusinessesResult,
   LoadBusinessResult,
   LogVisitInput,
   LogVisitResult,
+  NewBusinessInput,
+  NewFollowUpInput,
 } from "@/lib/data-api";
 import { dayKey, daysBetween, dateFromKey, parseLocal, type DayKey } from "@/lib/dates";
 import type { Business, FollowUp, Visit } from "@/lib/types";
-import { checkBusinessInput, checkLogVisit, sameName } from "@/lib/validate";
+import { checkBusinessInput, checkFollowUp, checkLogVisit, checkNewBusiness, sameName } from "@/lib/validate";
 import { businessById, businessList, type Dataset } from "./queries";
 
 /**
@@ -90,6 +93,33 @@ function isSaved(value: unknown): value is Saved {
 
 const newId = (prefix: string) =>
   `${prefix}${(crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, "").slice(0, 12)}`;
+
+/** A business with nothing filled in yet, as Airtable creates one. */
+function blankBusiness(id: string, name: string): Business {
+  return {
+    id,
+    name,
+    contactName: null,
+    role: null,
+    priority: null,
+    status: STATUS.newLead,
+    archived: false,
+    phone: null,
+    email: null,
+    address: null,
+    instagram: null,
+    businessType: null,
+    productCategories: [],
+    photoMethod: [],
+    monthlySkus: null,
+    painPoint: null,
+    demoFocus: [],
+    interest: null,
+    decisionMaker: null,
+    visitIds: [],
+    followUpIds: [],
+  };
+}
 
 const ok = (): ActionResult => ({ ok: true });
 const fail = (message: string): ActionResult => ({ ok: false, message });
@@ -219,29 +249,7 @@ export function createSandboxStore(seed: SandboxSeed): SandboxStore {
           : d.businesses.find((b) => sameName(b.name, (v.business as { name: string }).name));
       if (v.business.kind === "existing" && !existing) return { ok: false, message: "That business no longer exists." };
       if (existing?.archived && v.business.kind === "existing") return { ok: false, message: "This business is archived." };
-      const business: Business = existing ?? {
-        id: newId("sbb"),
-        name: (v.business as { name: string }).name,
-        contactName: null,
-        role: null,
-        priority: null,
-        status: STATUS.newLead,
-        archived: false,
-        phone: null,
-        email: null,
-        address: null,
-        instagram: null,
-        businessType: null,
-        productCategories: [],
-        photoMethod: [],
-        monthlySkus: null,
-        painPoint: null,
-        demoFocus: [],
-        interest: null,
-        decisionMaker: null,
-        visitIds: [],
-        followUpIds: [],
-      };
+      const business: Business = existing ?? blankBusiness(newId("sbb"), (v.business as { name: string }).name);
 
       // 2. Visit and 3. follow-up.
       const visit: Visit = {
@@ -280,6 +288,38 @@ export function createSandboxStore(seed: SandboxSeed): SandboxStore {
         followUps: [...d.followUps, followUp],
       });
       return { ok: true, businessId: updated.id, businessName: updated.name };
+    },
+
+    async createBusiness(input: NewBusinessInput): Promise<CreateBusinessResult> {
+      const checked = checkNewBusiness(input);
+      if ("error" in checked) return { ok: false, message: checked.error };
+      const d = current();
+      if (d.businesses.some((b) => sameName(b.name, checked.value.name))) {
+        return { ok: false, message: "Another business already has this name." };
+      }
+      const business: Business = { ...blankBusiness(newId("sbb"), checked.value.name), ...checked.value };
+      commit({ ...d, businesses: [...d.businesses, business] });
+      return { ok: true, id: business.id };
+    },
+
+    async createFollowUp(input: NewFollowUpInput) {
+      const checked = checkFollowUp(input);
+      if ("error" in checked) return fail(checked.error);
+      const f = checked.value;
+      const d = current();
+      const business = d.businesses.find((b) => b.id === f.businessId);
+      if (!business || business.archived) return fail("That business no longer exists.");
+      const followUp: FollowUp = {
+        id: newId("sbf"),
+        action: f.action,
+        businessId: f.businessId,
+        due: f.due,
+        done: false,
+        doneAt: null,
+        angle: null,
+      };
+      commit({ ...d, followUps: [...d.followUps, followUp] });
+      return ok();
     },
 
     async loadBusinessForEdit(id): Promise<LoadBusinessResult> {

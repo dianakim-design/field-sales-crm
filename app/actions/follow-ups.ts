@@ -2,9 +2,10 @@
 
 import { refresh } from "next/cache";
 import { writeBlocked } from "@/lib/write-guard";
-import { AirtableError, isRecordId, updateRecord } from "@/lib/airtable/client";
-import { FOLLOW_UP, TABLES } from "@/lib/airtable/schema";
-import type { ActionResult } from "@/lib/data-api";
+import { AirtableError, createRecord, getRecord, isRecordId, updateRecord } from "@/lib/airtable/client";
+import { BUSINESS, FOLLOW_UP, TABLES } from "@/lib/airtable/schema";
+import type { ActionResult, NewFollowUpInput } from "@/lib/data-api";
+import { checkFollowUp } from "@/lib/validate";
 
 const FAILED = "Couldn't update. Try again.";
 
@@ -45,5 +46,31 @@ export async function rescheduleFollowUp(id: string, due: string): Promise<Actio
     return { ok: true };
   } catch (error) {
     return failure(error);
+  }
+}
+
+/** A follow-up on its own, without a visit: the first next step of a business added from the Businesses tab. */
+export async function createFollowUp(input: NewFollowUpInput): Promise<ActionResult> {
+  const blocked = await writeBlocked();
+  if (blocked) return { ok: false, message: blocked };
+  const checked = checkFollowUp(input);
+  if ("error" in checked) return { ok: false, message: checked.error };
+  const f = checked.value;
+  if (!isRecordId(f.businessId)) return { ok: false, message: "That business no longer exists." };
+  try {
+    const business = await getRecord(TABLES.businesses, f.businessId);
+    if (!business || business.fields[BUSINESS.archived] === true) {
+      return { ok: false, message: "That business no longer exists." };
+    }
+    await createRecord(TABLES.followUps, {
+      [FOLLOW_UP.action]: f.action,
+      [FOLLOW_UP.business]: [f.businessId],
+      [FOLLOW_UP.due]: f.due,
+    });
+    refresh();
+    return { ok: true };
+  } catch (error) {
+    console.error("createFollowUp failed", error);
+    return { ok: false, message: "Couldn't save the follow-up. Try again." };
   }
 }

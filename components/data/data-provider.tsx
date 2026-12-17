@@ -2,12 +2,13 @@
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  createBusiness,
   deleteBusiness,
   loadBusinessForEdit,
   setBusinessArchived,
   updateBusiness,
 } from "@/app/actions/businesses";
-import { rescheduleFollowUp, setFollowUpDone } from "@/app/actions/follow-ups";
+import { createFollowUp, rescheduleFollowUp, setFollowUpDone } from "@/app/actions/follow-ups";
 import { loadBusinessesForLog, logVisit } from "@/app/actions/log-visit";
 import type { DataApi } from "@/lib/data-api";
 import type { Dataset } from "@/lib/sandbox/queries";
@@ -25,6 +26,8 @@ const AIRTABLE_API: DataApi = {
   deleteBusiness,
   updateBusiness,
   logVisit,
+  createBusiness,
+  createFollowUp,
   loadBusinessForEdit,
   loadBusinessesForLog,
 };

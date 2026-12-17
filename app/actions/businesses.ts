@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { writeBlocked } from "@/lib/write-guard";
 import {
   AirtableError,
+  createRecord,
   deleteRecords,
   formulaString,
   getRecord,
@@ -11,10 +12,16 @@ import {
   listRecords,
   updateRecord,
 } from "@/lib/airtable/client";
-import { BUSINESS, TABLES } from "@/lib/airtable/schema";
+import { BUSINESS, STATUS, TABLES } from "@/lib/airtable/schema";
 import { getBusiness } from "@/lib/data";
-import type { ActionResult, BusinessInput, LoadBusinessResult } from "@/lib/data-api";
-import { checkBusinessInput } from "@/lib/validate";
+import type {
+  ActionResult,
+  BusinessInput,
+  CreateBusinessResult,
+  LoadBusinessResult,
+  NewBusinessInput,
+} from "@/lib/data-api";
+import { checkBusinessInput, checkNewBusiness } from "@/lib/validate";
 
 const FAILED = "Couldn't update. Try again.";
 
@@ -98,6 +105,35 @@ export async function updateBusiness(id: string, input: BusinessInput): Promise<
     return { ok: true };
   } catch (error) {
     return failure(error);
+  }
+}
+
+/** New business from the Businesses tab. Only the name is required; status starts at New lead. */
+export async function createBusiness(input: NewBusinessInput): Promise<CreateBusinessResult> {
+  const blocked = await writeBlocked();
+  if (blocked) return { ok: false, message: blocked };
+  const checked = checkNewBusiness(input);
+  if ("error" in checked) return { ok: false, message: checked.error };
+  const b = checked.value;
+  try {
+    const [clash] = await listRecords(TABLES.businesses, {
+      fields: [BUSINESS.name],
+      filterByFormula: `LOWER(TRIM({${BUSINESS.name}}))=LOWER(${formulaString(b.name)})`,
+    });
+    if (clash) return { ok: false, message: "Another business already has this name." };
+    const record = await createRecord(TABLES.businesses, {
+      [BUSINESS.name]: b.name,
+      [BUSINESS.status]: STATUS.newLead,
+      ...(b.contactName && { [BUSINESS.contactName]: b.contactName }),
+      ...(b.role && { [BUSINESS.role]: b.role }),
+      ...(b.productCategories.length && { [BUSINESS.productCategories]: b.productCategories }),
+      ...(b.businessType && { [BUSINESS.businessType]: b.businessType }),
+    });
+    refresh();
+    return { ok: true, id: record.id };
+  } catch (error) {
+    console.error("createBusiness failed", error);
+    return { ok: false, message: "Couldn't save the business. Try again." };
   }
 }
 

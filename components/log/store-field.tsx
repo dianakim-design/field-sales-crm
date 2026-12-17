@@ -20,7 +20,8 @@ type StoreFieldProps = {
 
 const MAX_MATCHES = 5;
 
-function matchesFor(businesses: BusinessListItem[], text: string) {
+/** Same matching for Log visit and New business: name contains the text, prefix matches first. */
+export function matchesFor(businesses: BusinessListItem[], text: string) {
   const q = text.trim().toLowerCase();
   if (!q) return [];
   return businesses
@@ -29,7 +30,7 @@ function matchesFor(businesses: BusinessListItem[], text: string) {
     .slice(0, MAX_MATCHES);
 }
 
-function LastVisit({ business }: { business: BusinessListItem }) {
+export function LastVisit({ business }: { business: BusinessListItem }) {
   return (
     <>
       In your list ·{" "}

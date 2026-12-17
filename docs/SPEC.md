@@ -8,7 +8,7 @@ Every promising store looks "interested", but each one wants the product for a d
 
 ## Navigation
 Bottom tab bar: **Today** · center **+** (opens Log visit) · **Businesses**.
-The center + is a round button (ink fill, 1.5px rose stroke).
+The center + is a round button (ink fill, 1.5px rose stroke). It opens Log visit only; a business known before a visit is added from the Businesses tab (see 6).
 
 ## Screens
 
@@ -77,6 +77,23 @@ Header "Edit business" + business name. Fields: Brand name, Contact name, Role /
 
 ### 5. Businesses (`/businesses`)
 Simple searchable list of all non-archived businesses: monogram, name, contact, priority tag, status. Sort by priority, then last visit. Tap → detail.
+Header: "Businesses" (large) with a small "+" icon button on the right (aria-label "New business"), which opens New business.
+
+### 6. New business (bottom sheet; route `/businesses/new`)
+Stores are normally created from Log visit, because the rep meets the store first. This entry is for leads known before a visit: a referral, a call, a lead list.
+- Opens over the Businesses list (intercepted route); opened directly, it shows over the list too.
+- Step 1, "New business" (subtitle "From the Businesses tab"):
+  - Brand name (required, trimmed). While typing, matching businesses show below the field (same matching as Log visit), each with "Open", so reps don't create duplicates. A name another business already has is refused.
+  - Contact name and Role / Title (optional, side by side).
+  - Product category (multi-select chips) and Business type (single-select chips).
+  - Note: "Only the name is required. Saving goes straight to adding the first follow-up."
+  - Footer: Cancel / "Save & add follow-up" (primary, disabled until the name is filled).
+  - The business is created with status New lead. Everything else (operations, context, demo) is filled later from Edit.
+- Step 2, "First follow-up" (same sheet, subtitle = the business name):
+  - Action (single line, required) and Due date (date picker, required, defaults to tomorrow).
+  - Footer: "Skip for now" (text button) / "Save follow-up" (primary).
+  - Save: creates the follow-up (no visit), closes the sheet, opens the new business's detail, toast "Business added".
+  - Skip (or closing the sheet): opens the detail, toast "Business added. No next step yet."
 
 ## States
 Every screen needs loading (skeleton rows), empty, and error ("Couldn't reach the database. Try again.") states. Writes are optimistic where noted and roll back on failure with an error toast.

@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 const control = cn(
@@ -17,6 +17,7 @@ function Label({ htmlFor, children, required }: { htmlFor: string; children: Rea
 }
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  ref?: Ref<HTMLInputElement>;
   label: string;
   hideLabel?: boolean;
   /** Icon shown inside the field on the left (search) or right (calendar). */
