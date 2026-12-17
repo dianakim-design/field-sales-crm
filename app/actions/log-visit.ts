@@ -11,69 +11,10 @@ import {
   listRecords,
   updateRecord,
 } from "@/lib/airtable/client";
-import {
-  BUSINESS,
-  DECISION_MAKER_OPTIONS,
-  FOLLOW_UP,
-  INTEREST_OPTIONS,
-  NEXT_STEPS,
-  OBJECTION_OPTIONS,
-  PRIORITY_OPTIONS,
-  REASON_OPTIONS,
-  STATUS,
-  TABLES,
-  VISIT,
-  VISIT_TYPE,
-} from "@/lib/airtable/schema";
+import { BUSINESS, FOLLOW_UP, STATUS, TABLES, VISIT, VISIT_TYPE } from "@/lib/airtable/schema";
 import { getBusinessList } from "@/lib/data";
-import type { BusinessListItem } from "@/lib/types";
-
-export type LogVisitInput = {
-  business: { kind: "existing"; id: string } | { kind: "new"; name: string };
-  decisionMaker: string | null;
-  interest: string | null;
-  reasons: string[];
-  objections: string[];
-  nextStep: string;
-  /** ISO timestamp. Local midnight when no time was picked. */
-  due: string;
-  priority: string | null;
-};
-
-export type LogVisitResult = { ok: true; businessId: string; businessName: string } | { ok: false; message: string };
-
-const pick = <T extends string>(value: string | null, options: readonly T[]): T | null =>
-  value !== null && options.includes(value as T) ? (value as T) : null;
-const pickAll = <T extends string>(values: unknown, options: readonly T[]): T[] =>
-  Array.isArray(values) ? [...new Set(values.filter((v): v is T => options.includes(v as T)))] : [];
-
-/** Validates on the server; the browser's input is never trusted. */
-function validate(input: LogVisitInput) {
-  const nextStep = pick(input.nextStep, NEXT_STEPS);
-  if (!nextStep) return { error: "Pick a next step." } as const;
-  const due = new Date(input.due);
-  if (Number.isNaN(due.getTime())) return { error: "Pick a due date." } as const;
-  let business: LogVisitInput["business"];
-  if (input.business?.kind === "existing" && isRecordId(input.business.id)) {
-    business = { kind: "existing", id: input.business.id };
-  } else if (input.business?.kind === "new" && input.business.name.trim()) {
-    business = { kind: "new", name: input.business.name.trim().replace(/\s+/g, " ").slice(0, 120) };
-  } else {
-    return { error: "Add a brand name." } as const;
-  }
-  return {
-    value: {
-      business,
-      decisionMaker: pick(input.decisionMaker, DECISION_MAKER_OPTIONS),
-      interest: pick(input.interest, INTEREST_OPTIONS),
-      reasons: pickAll(input.reasons, REASON_OPTIONS),
-      objections: pickAll(input.objections, OBJECTION_OPTIONS),
-      nextStep,
-      due: due.toISOString(),
-      priority: pick(input.priority, PRIORITY_OPTIONS),
-    },
-  } as const;
-}
+import type { LoadBusinessesResult, LogVisitInput, LogVisitResult } from "@/lib/data-api";
+import { checkLogVisit } from "@/lib/validate";
 
 /** Same-name business, so a typed name never creates a duplicate. */
 async function findByName(name: string) {
@@ -87,9 +28,10 @@ async function findByName(name: string) {
 export async function logVisit(input: LogVisitInput): Promise<LogVisitResult> {
   const blocked = await writeBlocked();
   if (blocked) return { ok: false, message: blocked };
-  const checked = validate(input);
-  if ("error" in checked) return { ok: false, message: checked.error ?? "Check the form." };
+  const checked = checkLogVisit(input);
+  if ("error" in checked) return { ok: false, message: checked.error };
   const v = checked.value;
+  if (v.business.kind === "existing" && !isRecordId(v.business.id)) return { ok: false, message: "That business no longer exists." };
 
   // Rolled back in reverse if a later step fails, so a failed save leaves no half-written records.
   const created: { table: string; id: string }[] = [];
@@ -163,8 +105,6 @@ export async function logVisit(input: LogVisitInput): Promise<LogVisitResult> {
     return { ok: false, message: "Couldn't save the visit. Try again." };
   }
 }
-
-export type LoadBusinessesResult = { ok: true; businesses: BusinessListItem[] } | { ok: false };
 
 /**
  * Businesses for the duplicate search. The sheet calls this every time it opens, because the router

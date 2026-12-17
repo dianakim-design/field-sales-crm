@@ -11,18 +11,10 @@ import {
   listRecords,
   updateRecord,
 } from "@/lib/airtable/client";
-import {
-  BUSINESS,
-  BUSINESS_TYPE_OPTIONS,
-  DEMO_FOCUS_OPTIONS,
-  MONTHLY_SKU_OPTIONS,
-  PHOTO_METHOD_OPTIONS,
-  PRODUCT_CATEGORY_OPTIONS,
-  TABLES,
-} from "@/lib/airtable/schema";
+import { BUSINESS, TABLES } from "@/lib/airtable/schema";
 import { getBusiness } from "@/lib/data";
-import type { Business } from "@/lib/types";
-import type { ActionResult } from "./follow-ups";
+import type { ActionResult, BusinessInput, LoadBusinessResult } from "@/lib/data-api";
+import { checkBusinessInput } from "@/lib/validate";
 
 const FAILED = "Couldn't update. Try again.";
 
@@ -71,72 +63,36 @@ export async function deleteBusiness(id: string): Promise<ActionResult> {
   }
 }
 
-export type BusinessInput = {
-  name: string;
-  contactName: string;
-  role: string;
-  phone: string;
-  email: string;
-  address: string;
-  instagram: string;
-  productCategories: string[];
-  businessType: string | null;
-  photoMethod: string[];
-  monthlySkus: string | null;
-  painPoint: string;
-  demoFocus: string[];
-};
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const text = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-const pick = <T extends string>(v: unknown, options: readonly T[]): T | null =>
-  options.includes(v as T) ? (v as T) : null;
-const pickAll = <T extends string>(v: unknown, options: readonly T[]): T[] =>
-  Array.isArray(v) ? [...new Set(v.filter((x): x is T => options.includes(x as T)))] : [];
-
-/** Instagram handle or link, stored as a URL. */
-function instagramUrl(value: string) {
-  if (!value) return null;
-  if (/^https?:\/\//i.test(value)) return value;
-  const handle = value.replace(/^@/, "").replace(/^(www\.)?instagram\.com\//i, "");
-  return `https://instagram.com/${handle}`;
-}
-
 export async function updateBusiness(id: string, input: BusinessInput): Promise<ActionResult> {
   const blocked = await writeBlocked();
   if (blocked) return { ok: false, message: blocked };
   if (!isRecordId(id)) return { ok: false, message: FAILED };
-  const name = text(input.name, 120).replace(/\s+/g, " ");
-  if (!name) return { ok: false, message: "Add a brand name." };
-  const email = text(input.email);
-  if (email && !EMAIL.test(email)) return { ok: false, message: "Check the email address." };
-  let photoMethod = pickAll(input.photoMethod, PHOTO_METHOD_OPTIONS);
-  // "None" never goes with other methods.
-  if (photoMethod.includes("None") && photoMethod.length > 1) photoMethod = photoMethod.filter((m) => m !== "None");
+  const checked = checkBusinessInput(input);
+  if ("error" in checked) return { ok: false, message: checked.error };
+  const b = checked.value;
 
   try {
     const [clash] = await listRecords(TABLES.businesses, {
       fields: [BUSINESS.name],
-      filterByFormula: `AND(LOWER(TRIM({${BUSINESS.name}}))=LOWER(${formulaString(name)}), RECORD_ID()!=${formulaString(id)})`,
+      filterByFormula: `AND(LOWER(TRIM({${BUSINESS.name}}))=LOWER(${formulaString(b.name)}), RECORD_ID()!=${formulaString(id)})`,
     });
     if (clash) return { ok: false, message: "Another business already has this name." };
 
     // Empty values clear the field in Airtable.
     await updateRecord(TABLES.businesses, id, {
-      [BUSINESS.name]: name,
-      [BUSINESS.contactName]: text(input.contactName) || null,
-      [BUSINESS.role]: text(input.role) || null,
-      [BUSINESS.phone]: text(input.phone, 40) || null,
-      [BUSINESS.email]: email || null,
-      [BUSINESS.address]: text(input.address, 500) || null,
-      [BUSINESS.instagram]: instagramUrl(text(input.instagram)),
-      [BUSINESS.productCategories]: pickAll(input.productCategories, PRODUCT_CATEGORY_OPTIONS),
-      [BUSINESS.businessType]: pick(input.businessType, BUSINESS_TYPE_OPTIONS),
-      [BUSINESS.photoMethod]: photoMethod,
-      [BUSINESS.monthlySkus]: pick(input.monthlySkus, MONTHLY_SKU_OPTIONS),
-      [BUSINESS.painPoint]: text(input.painPoint, 2000) || null,
-      [BUSINESS.demoFocus]: pickAll(input.demoFocus, DEMO_FOCUS_OPTIONS),
+      [BUSINESS.name]: b.name,
+      [BUSINESS.contactName]: b.contactName,
+      [BUSINESS.role]: b.role,
+      [BUSINESS.phone]: b.phone,
+      [BUSINESS.email]: b.email,
+      [BUSINESS.address]: b.address,
+      [BUSINESS.instagram]: b.instagram,
+      [BUSINESS.productCategories]: b.productCategories,
+      [BUSINESS.businessType]: b.businessType,
+      [BUSINESS.photoMethod]: b.photoMethod,
+      [BUSINESS.monthlySkus]: b.monthlySkus,
+      [BUSINESS.painPoint]: b.painPoint,
+      [BUSINESS.demoFocus]: b.demoFocus,
     });
     refresh();
     return { ok: true };
@@ -144,8 +100,6 @@ export async function updateBusiness(id: string, input: BusinessInput): Promise<
     return failure(error);
   }
 }
-
-export type LoadBusinessResult = { ok: true; business: Business } | { ok: false; missing: boolean };
 
 /**
  * Fresh values for the edit sheet. The sheet calls this every time it opens, because the

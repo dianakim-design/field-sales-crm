@@ -1,15 +1,5 @@
-import Link from "next/link";
-import { buttonClasses } from "@/components/ui/button";
+import { NotFoundView } from "@/components/ui/not-found-view";
 
 export default function NotFound() {
-  return (
-    <div className="px-5 pt-[calc(20px+var(--safe-top))]">
-      <div className="mt-6 rounded-card bg-surface px-5 py-8 text-center shadow-sm">
-        <p className="text-base font-medium text-ink">This page doesn&apos;t exist or was archived.</p>
-        <Link href="/" className={buttonClasses("secondary", "mt-5")}>
-          Back to today
-        </Link>
-      </div>
-    </div>
-  );
+  return <NotFoundView />;
 }

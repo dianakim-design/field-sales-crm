@@ -1,5 +1,7 @@
 import { notFound, unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
+import { SandboxBusiness } from "@/components/data/sandbox-screens";
+import { isSandbox } from "@/lib/access";
 import { getBusinessDetail } from "@/lib/data";
 import { BusinessDetailView, DetailError, DetailSkeleton } from "./business-detail";
 
@@ -20,6 +22,7 @@ export function BusinessRoute(props: Props) {
 async function BusinessData({ params, searchParams }: Props) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const from = query.from === "businesses" ? "businesses" : "today";
+  if (isSandbox()) return <SandboxBusiness id={id} from={from} />;
   const detail = await getBusinessDetail(id).catch((error: unknown) => {
     unstable_rethrow(error); // Let Next handle its own signals; only database errors land here.
     return "failed" as const;

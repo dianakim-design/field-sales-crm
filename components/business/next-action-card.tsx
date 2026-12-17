@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { rescheduleFollowUp, setFollowUpDone } from "@/app/actions/follow-ups";
+import { useDataApi } from "@/components/data/data-provider";
 import { DueField } from "@/components/log/due-field";
 import { Button } from "@/components/ui/button";
 import { PriorityRing } from "@/components/ui/priority-ring";
@@ -38,6 +38,7 @@ export function dueSentence(due: string, today: Date): { text: string; late: boo
 export function NextActionCard({ followUp, priority }: { followUp: FollowUp | null; priority: Priority | null }) {
   const todayKey = useTodayKey();
   const toast = useToast();
+  const { setFollowUpDone } = useDataApi();
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
@@ -114,6 +115,7 @@ function RescheduleSheet({
   onClose: () => void;
 }) {
   const toast = useToast();
+  const { rescheduleFollowUp } = useDataApi();
   const current = parseLocal(followUp.due);
   const [value, setValue] = useState<DayKey | null>(dayKey(current.date));
   const [saving, setSaving] = useState(false);

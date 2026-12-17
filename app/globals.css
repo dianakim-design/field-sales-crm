@@ -63,6 +63,15 @@ body {
   overflow-x: clip;
 }
 
+/* Embedded in an iframe: no scrollbars taking width from the phone-sized frame. Scrolling still works. */
+html[data-framed],
+html[data-framed] * {
+  scrollbar-width: none;
+}
+html[data-framed] ::-webkit-scrollbar {
+  display: none;
+}
+
 /* iOS zooms into any field under 16px. Keep every control at 16px or more instead of
    turning zoom off in the viewport, which people need for reading. */
 input,

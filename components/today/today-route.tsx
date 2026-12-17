@@ -1,10 +1,13 @@
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
+import { SandboxToday } from "@/components/data/sandbox-screens";
+import { isSandbox } from "@/lib/access";
 import { getTodayData } from "@/lib/data";
 import { TodayScreen } from "./today-screen";
 
 /** Today with its data and a skeleton while it loads. */
 export function TodayRoute() {
+  if (isSandbox()) return <SandboxToday />;
   return (
     <Suspense fallback={<TodayScreen data={null} />}>
       <TodayData />

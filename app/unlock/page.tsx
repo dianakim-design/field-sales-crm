@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { UnlockForm } from "@/components/access/unlock-form";
-import { safeNext } from "@/lib/access";
+import { redirect } from "next/navigation";
+import { gateIsOn, safeNext } from "@/lib/access";
 
 export const metadata: Metadata = { title: "Sign in · Field Sales CRM" };
 
 /** Password screen. proxy.ts sends every visitor without the access cookie here. */
 export default function UnlockPage({ searchParams }: PageProps<"/unlock">) {
+  if (!gateIsOn()) redirect("/");
   return (
     <div className="px-5 pt-[calc(72px+var(--safe-top))]">
       <h1 className="text-[34px] leading-tight font-bold tracking-[-0.02em] text-ink">Field Sales CRM</h1>

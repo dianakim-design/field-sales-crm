@@ -3,15 +3,21 @@ import { Suspense } from "react";
 import { BusinessesList } from "@/components/businesses/businesses-list";
 import { ListSkeleton } from "@/components/ui/list-skeleton";
 import { RefreshError } from "@/components/ui/refresh-error";
+import { SandboxBusinesses } from "@/components/data/sandbox-screens";
+import { isSandbox } from "@/lib/access";
 import { getBusinessList } from "@/lib/data";
 
 export default function BusinessesPage() {
   return (
     <div className="px-5 pt-[calc(20px+var(--safe-top))]">
       <h1 className="pt-4 pb-5 text-[34px] leading-tight font-bold tracking-[-0.02em] text-ink">Businesses</h1>
-      <Suspense fallback={<ListSkeleton withSearch rows={8} />}>
-        <BusinessesData />
-      </Suspense>
+      {isSandbox() ? (
+        <SandboxBusinesses />
+      ) : (
+        <Suspense fallback={<ListSkeleton withSearch rows={8} />}>
+          <BusinessesData />
+        </Suspense>
+      )}
     </div>
   );
 }

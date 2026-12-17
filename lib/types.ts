@@ -60,3 +60,6 @@ export type BusinessListItem = BusinessSummary & {
   /** ISO timestamp of the latest visit */
   lastVisit: string | null;
 };
+
+/** One business with its visits (newest first) and follow-ups (earliest due first). */
+export type BusinessDetail = { business: Business; visits: Visit[]; followUps: FollowUp[] };

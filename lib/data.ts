@@ -2,7 +2,9 @@ import "server-only";
 import { listRecords, getRecord, recordIdIn } from "./airtable/client";
 import { toBusiness, toBusinessSummary, toFollowUp, toVisit } from "./airtable/mappers";
 import { BUSINESS, FOLLOW_UP, TABLES, VISIT } from "./airtable/schema";
-import type { Business, BusinessListItem, BusinessSummary, FollowUp, Visit } from "./types";
+import type { Business, BusinessDetail, BusinessListItem, BusinessSummary, FollowUp } from "./types";
+
+export type { BusinessDetail } from "./types";
 
 // Reads for each screen. Everything runs at request time so the team sees each other's changes.
 
@@ -65,8 +67,6 @@ export async function getBusiness(id: string): Promise<Business | null> {
   const business = toBusiness(record);
   return business.archived ? null : business;
 }
-
-export type BusinessDetail = { business: Business; visits: Visit[]; followUps: FollowUp[] };
 
 /** One business with its visits (newest first) and follow-ups (earliest due first). Null if missing or archived. */
 export async function getBusinessDetail(id: string): Promise<BusinessDetail | null> {

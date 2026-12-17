@@ -10,7 +10,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { loadBusinessesForLog, logVisit, type LoadBusinessesResult } from "@/app/actions/log-visit";
+import { useDataApi } from "@/components/data/data-provider";
+import type { LoadBusinessesResult } from "@/lib/data-api";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip";
 import { PriorityOption } from "@/components/ui/priority-option";
@@ -46,6 +47,7 @@ type Loaded = { result: LoadBusinessesResult; at: number };
 
 export function LogVisitSheet({ mode, lockedId }: LogVisitSheetProps) {
   const router = useRouter();
+  const { loadBusinessesForLog } = useDataApi();
   const todayKey = useTodayKey();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -60,7 +62,7 @@ export function LogVisitSheet({ mode, lockedId }: LogVisitSheetProps) {
     return () => {
       live = false;
     };
-  }, [attempt]);
+  }, [attempt, loadBusinessesForLog]);
 
   const close = useCallback(() => {
     setLoaded(null);
@@ -151,6 +153,7 @@ function LogVisitForm({
   onSavingChange: (saving: boolean) => void;
 }) {
   const toast = useToast();
+  const { logVisit } = useDataApi();
   const [pending, startTransition] = useTransition();
 
   const [brand, setBrand] = useState("");

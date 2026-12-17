@@ -4,8 +4,7 @@ import { refresh } from "next/cache";
 import { writeBlocked } from "@/lib/write-guard";
 import { AirtableError, isRecordId, updateRecord } from "@/lib/airtable/client";
 import { FOLLOW_UP, TABLES } from "@/lib/airtable/schema";
-
-export type ActionResult = { ok: true } | { ok: false; message: string };
+import type { ActionResult } from "@/lib/data-api";
 
 const FAILED = "Couldn't update. Try again.";
 

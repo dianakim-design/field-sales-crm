@@ -9,8 +9,7 @@ import { PRIORITY_STYLES } from "@/components/ui/priority";
 import { RefreshError } from "@/components/ui/refresh-error";
 import { SectionLabel } from "@/components/ui/section-label";
 import { cn } from "@/lib/cn";
-import type { BusinessDetail } from "@/lib/data";
-import type { Business, Visit } from "@/lib/types";
+import type { Business, BusinessDetail, Visit } from "@/lib/types";
 import { BusinessMenu } from "./business-menu";
 import { NextActionCard } from "./next-action-card";
 

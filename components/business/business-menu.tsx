@@ -3,7 +3,7 @@
 import { Archive, Ellipsis, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { deleteBusiness, setBusinessArchived } from "@/app/actions/businesses";
+import { useDataApi } from "@/components/data/data-provider";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { useToast } from "@/components/ui/toast";
@@ -14,6 +14,7 @@ type Props = { businessId: string; name: string; backHref: string };
 export function BusinessMenu({ businessId, name, backHref }: Props) {
   const router = useRouter();
   const toast = useToast();
+  const { deleteBusiness, setBusinessArchived } = useDataApi();
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);

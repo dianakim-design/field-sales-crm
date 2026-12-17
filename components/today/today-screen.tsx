@@ -14,7 +14,7 @@ import { dateFromKey, formatLongDate } from "@/lib/dates";
 import { rep } from "@/lib/rep";
 import { buildTodayItems, type Group, type TodayItem } from "@/lib/today";
 import type { BusinessSummary, FollowUp } from "@/lib/types";
-import { setFollowUpDone } from "@/app/actions/follow-ups";
+import { useDataApi } from "@/components/data/data-provider";
 import { useTodayKey } from "@/lib/use-today-key";
 import { RefreshError } from "@/components/ui/refresh-error";
 import { ProgressCard } from "./progress-card";
@@ -47,6 +47,7 @@ export function TodayScreen({ data, failed = false }: TodayScreenProps) {
   const businesses = data?.businesses;
   const todayKey = useTodayKey();
   const toast = useToast();
+  const { setFollowUpDone } = useDataApi();
   const [query, setQuery] = useState("");
   const [overrides, setOverrides] = useState<Record<string, Override>>({});
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());

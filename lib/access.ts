@@ -3,6 +3,8 @@
  *
  * - APP_PASSWORD set: everyone signs in once, and a cookie remembers them for 30 days.
  * - DEMO_MODE=true: nothing can be saved, edited or deleted (portfolio demo).
+ * - DEMO_MODE=sandbox: public demo on fictional data saved in each visitor's browser. No password,
+ *   no Airtable, no token needed.
  * - Neither set: open in development, closed in production, so a deploy that forgot
  *   APP_PASSWORD never ends up writable by anyone with the link.
  */
@@ -10,12 +12,28 @@
 export const ACCESS_COOKIE = "fsc_access";
 export const ACCESS_MAX_AGE = 60 * 60 * 24 * 30; // 30 days, in seconds
 
+/** Where data comes from: the team's Airtable base, the same base read-only, or the browser sandbox. */
+export type DataMode = "airtable" | "readonly" | "sandbox";
+
+export function dataMode(): DataMode {
+  const value = process.env.DEMO_MODE?.trim().toLowerCase();
+  if (value === "sandbox") return "sandbox";
+  if (value === "true") return "readonly";
+  return "airtable";
+}
+
+/** Read-only demo on the real base. */
 export function isDemoMode(): boolean {
-  return process.env.DEMO_MODE === "true";
+  return dataMode() === "readonly";
+}
+
+export function isSandbox(): boolean {
+  return dataMode() === "sandbox";
 }
 
 /** True when the password screen guards the app. */
 export function gateIsOn(): boolean {
+  if (isSandbox()) return false;
   if (process.env.APP_PASSWORD) return true;
   return process.env.NODE_ENV === "production" && !isDemoMode();
 }

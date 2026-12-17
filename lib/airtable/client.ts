@@ -1,4 +1,5 @@
 import "server-only";
+import { isSandbox } from "@/lib/access";
 
 // Minimal Airtable REST client. Server only: the token never reaches the browser.
 
@@ -22,6 +23,8 @@ export class AirtableError extends Error {
 }
 
 function config() {
+  // The public sandbox runs without Airtable: a call here is a bug, never a request to send.
+  if (isSandbox()) throw new AirtableError("The sandbox never calls Airtable.", 500);
   const token = process.env.AIRTABLE_TOKEN;
   const baseId = process.env.AIRTABLE_BASE_ID;
   if (!token || !baseId) {

@@ -2,12 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import {
-  loadBusinessForEdit,
-  updateBusiness,
-  type BusinessInput,
-  type LoadBusinessResult,
-} from "@/app/actions/businesses";
+import { useDataApi } from "@/components/data/data-provider";
+import type { BusinessInput, LoadBusinessResult } from "@/lib/data-api";
 import { Button } from "@/components/ui/button";
 import { ChipGroup } from "@/components/ui/chip";
 import { Field, TextArea } from "@/components/ui/field";
@@ -55,6 +51,7 @@ type Loaded = { id: string; result: LoadBusinessResult; at: number };
 
 export function EditBusinessSheet({ mode, id }: Props) {
   const router = useRouter();
+  const { loadBusinessForEdit } = useDataApi();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -69,7 +66,7 @@ export function EditBusinessSheet({ mode, id }: Props) {
     return () => {
       live = false;
     };
-  }, [id]);
+  }, [id, loadBusinessForEdit]);
 
   const result = loaded && loaded.id === id ? loaded.result : null;
   const business = result?.ok ? result.business : null;
@@ -123,6 +120,7 @@ function EditForm({
   onSavingChange: (saving: boolean) => void;
 }) {
   const toast = useToast();
+  const { updateBusiness } = useDataApi();
   const [v, setV] = useState<BusinessInput>(() => toInput(business));
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
   const set = <K extends keyof BusinessInput>(key: K) => (value: BusinessInput[K]) => setV((s) => ({ ...s, [key]: value }));

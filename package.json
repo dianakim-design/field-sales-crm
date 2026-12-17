@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node scripts/seed-to-json.mjs",
+    "seed:json": "node scripts/seed-to-json.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.91.0",
