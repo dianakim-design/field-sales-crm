@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
 // Who may show the app inside an iframe. The sandbox is embedded in the portfolio site on
-// Vercel; the team app (real Airtable data) only allows itself. CSP frame-ancestors replaces
-// X-Frame-Options, which is never sent.
+// Vercel, and in its local dev server (localhost, any port); the team app (real Airtable data)
+// only allows itself. CSP frame-ancestors replaces X-Frame-Options, which is never sent.
 const frameAncestors =
-  process.env.DEMO_MODE?.trim().toLowerCase() === "sandbox" ? "'self' https://*.vercel.app" : "'self'";
+  process.env.DEMO_MODE?.trim().toLowerCase() === "sandbox"
+    ? "'self' https://*.vercel.app http://localhost:* http://127.0.0.1:*"
+    : "'self'";
 
 const nextConfig: NextConfig = {
   async headers() {
