@@ -14,15 +14,17 @@ The center + is a round button (ink fill, 1.5px rose stroke).
 
 ### 1. Today (`/`)
 - Header: "Today" (large), today's date ("Monday, December 7"), avatar with initials on the right.
-- Progress card: "**1** of 5 follow-ups done", percent on the right, a 6px bar (rose fill), legend: "1 overdue · 3 due today · 2 this week" with small colored dots.
+- Progress card: "**1** of 5 follow-ups done", percent on the right, a 6px bar (rose fill). Total = open overdue + open today + done today. No legend: the section headers show the counts.
 - Search field: "Search businesses" (filters the lists below by business or contact name).
 - Groups, each in a white rounded card with rows separated by hairlines:
   - **Overdue**: not done, due before today. Section title in rose.
   - **Today**: not done, due today.
-  - **This week**: not done, due in the next 7 days.
-  Each section title shows its count on the right.
+  - **In 3 days**: not done, due 1 to 3 days from today.
+  - **In 2 weeks**: not done, due 4 to 14 days from today.
+  - **Later**: not done, due more than 14 days from today. Collapsed by default: shows the title and count only; tapping the header expands it.
+  Every open follow-up with a due date is in one group. Each section title shows its count on the right. Empty groups are hidden.
 - Row: priority ring (22px circle, stroke color = priority) · title = the action ("Send demo samples") · subtitle = "Business · Contact, Role" · due label on the right.
-  - Due label: overdue → "Yesterday" or "3 days late" in rose; today → time if set ("11:00 AM") else "Today"; this week → weekday ("Thu").
+  - Due label: overdue → "Yesterday" or "3 days late" in rose; today → time if set ("11:00 AM") else "Today"; 1 to 6 days out → weekday ("Thu"); further out → short date ("Dec 21").
 - Tap the ring: mark the follow-up done (optimistic UI, ring fills, row fades out after a moment, Undo toast for 4s).
 - Tap the row: open Business detail.
 - Empty state: "Nothing due today." with a "Log a visit" button.

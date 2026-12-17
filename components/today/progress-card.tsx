@@ -1,18 +1,10 @@
-import { cn } from "@/lib/cn";
-
 type ProgressCardProps = {
   done: number;
   total: number;
-  counts: { overdue: number; today: number; week: number };
 };
 
-export function ProgressCard({ done, total, counts }: ProgressCardProps) {
+export function ProgressCard({ done, total }: ProgressCardProps) {
   const percent = total === 0 ? 0 : Math.round((done / total) * 100);
-  const legend = [
-    { label: `${counts.overdue} overdue`, dot: "bg-rose" },
-    { label: `${counts.today} due today`, dot: "bg-ink" },
-    { label: `${counts.week} this week`, dot: "bg-ink-soft" },
-  ];
   return (
     <section aria-label="Follow-up progress" className="rounded-card bg-surface p-4 shadow-sm">
       <div className="flex items-baseline justify-between gap-3">
@@ -35,15 +27,6 @@ export function ProgressCard({ done, total, counts }: ProgressCardProps) {
           style={{ width: `${percent}%` }}
         />
       </div>
-      <ul className="mt-3 flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-muted">
-        {legend.map((item, i) => (
-          <li key={item.label} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden>·</span>}
-            <span aria-hidden className={cn("size-1.5 rounded-full", item.dot)} />
-            {item.label}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

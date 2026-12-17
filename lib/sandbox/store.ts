@@ -61,7 +61,7 @@ function shiftAll(data: Dataset, days: number): Dataset {
 
 /**
  * A fresh copy of the seed with every date moved so the seed's "today" lands on the visitor's
- * today. Each follow-up keeps its distance from today: some overdue, some today, some this week.
+ * today. Each follow-up keeps its distance from today: some overdue, some today, some later.
  */
 function fromSeed(seed: SandboxSeed, today: DayKey): Dataset {
   const days = daysBetween(dateFromKey(seed.seedToday), dateFromKey(today));

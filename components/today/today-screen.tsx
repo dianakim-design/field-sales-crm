@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { buttonClasses } from "@/components/ui/button";
@@ -25,10 +25,13 @@ import { ProgressCard } from "./progress-card";
  */
 type Override = "done" | "gone" | "open";
 
-const GROUPS: { id: Group; title: string }[] = [
+/** By whole days from today. Later starts collapsed: label and count only. */
+const GROUPS: { id: Group; title: string; collapsible?: boolean }[] = [
   { id: "overdue", title: "Overdue" },
   { id: "today", title: "Today" },
-  { id: "week", title: "This week" },
+  { id: "in3days", title: "In 3 days" },
+  { id: "in2weeks", title: "In 2 weeks" },
+  { id: "later", title: "Later", collapsible: true },
 ];
 
 const FADE_MS = 800;
@@ -49,6 +52,7 @@ export function TodayScreen({ data, failed = false }: TodayScreenProps) {
   const toast = useToast();
   const { setFollowUpDone } = useDataApi();
   const [query, setQuery] = useState("");
+  const [laterOpen, setLaterOpen] = useState(false);
   const [overrides, setOverrides] = useState<Record<string, Override>>({});
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
@@ -83,7 +87,7 @@ export function TodayScreen({ data, failed = false }: TodayScreenProps) {
   const isDone = (i: TodayItem) => (overrides[i.id] ? overrides[i.id] !== "open" : i.done);
   const isOpen = (i: TodayItem) => !isDone(i);
   const open = (g: Group) => items.filter((i) => i.group === g && isOpen(i)).length;
-  const counts = { overdue: open("overdue"), today: open("today"), week: open("week") };
+  const counts = Object.fromEntries(GROUPS.map(({ id }) => [id, open(id)])) as Record<Group, number>;
   const doneCount = items.filter(
     (i) => isDone(i) && (overrides[i.id] === "done" || overrides[i.id] === "gone" || i.doneToday),
   ).length;
@@ -91,7 +95,7 @@ export function TodayScreen({ data, failed = false }: TodayScreenProps) {
 
   const q = query.trim().toLowerCase();
   const visible = items.filter(
-    (i) => i.group && (isOpen(i) || overrides[i.id] === "done") && (!q || i.searchText.includes(q)),
+    (i) => (isOpen(i) || overrides[i.id] === "done") && (!q || i.searchText.includes(q)),
   );
   const nothingDue = counts.overdue === 0 && counts.today === 0;
 
@@ -161,7 +165,7 @@ export function TodayScreen({ data, failed = false }: TodayScreenProps) {
         <TodaySkeleton />
       ) : (
         <>
-          <ProgressCard done={doneCount} total={total} counts={counts} />
+          <ProgressCard done={doneCount} total={total} />
 
           <Field
             label="Search businesses"
@@ -185,24 +189,51 @@ export function TodayScreen({ data, failed = false }: TodayScreenProps) {
             </div>
           )}
 
-          {GROUPS.map(({ id, title }) => {
+          {GROUPS.map(({ id, title, collapsible }) => {
             const rows = visible.filter((i) => i.group === id);
             if (rows.length === 0) return null;
+            const expanded = !collapsible || laterOpen;
             return (
               <section key={id} aria-labelledby={`group-${id}`} className="mt-6">
-                <SectionLabel tone={id === "overdue" ? "rose" : "muted"} trailing={counts[id]}>
-                  <span id={`group-${id}`}>{title}</span>
-                </SectionLabel>
-                <InsetGroup>
-                  {rows.map((item) => (
-                    <FollowUpRow
-                      key={item.id}
-                      item={item}
-                      done={overrides[item.id] === "done"}
-                      onToggle={() => markDone(item)}
-                    />
-                  ))}
-                </InsetGroup>
+                {collapsible ? (
+                  <h2>
+                    <button
+                      type="button"
+                      id={`group-${id}`}
+                      aria-expanded={expanded}
+                      aria-controls={`group-${id}-rows`}
+                      onClick={() => setLaterOpen((v) => !v)}
+                      className="-mx-1 flex min-h-11 w-[calc(100%+8px)] items-center justify-between rounded-chip px-2 text-xs font-medium tracking-[0.1em] text-ink-muted uppercase focus-visible:outline-2 focus-visible:outline-ink"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        {title}
+                        <ChevronDown
+                          size={14}
+                          strokeWidth={2}
+                          aria-hidden
+                          className={cn("transition-transform duration-200 ease-brand", expanded && "rotate-180")}
+                        />
+                      </span>
+                      <span className="tabular-nums">{counts[id]}</span>
+                    </button>
+                  </h2>
+                ) : (
+                  <SectionLabel tone={id === "overdue" ? "rose" : "muted"} trailing={counts[id]}>
+                    <span id={`group-${id}`}>{title}</span>
+                  </SectionLabel>
+                )}
+                <div id={`group-${id}-rows`} hidden={!expanded}>
+                  <InsetGroup>
+                    {rows.map((item) => (
+                      <FollowUpRow
+                        key={item.id}
+                        item={item}
+                        done={overrides[item.id] === "done"}
+                        onToggle={() => markDone(item)}
+                      />
+                    ))}
+                  </InsetGroup>
+                </div>
               </section>
             );
           })}

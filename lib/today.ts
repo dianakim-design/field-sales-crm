@@ -1,7 +1,7 @@
-import { dateFromKey, daysBetween, formatTime, formatWeekday, parseLocal, type DayKey } from "./dates";
+import { dateFromKey, daysBetween, formatShortDate, formatTime, formatWeekday, parseLocal, type DayKey } from "./dates";
 import type { BusinessSummary, FollowUp, Priority } from "./types";
 
-export type Group = "overdue" | "today" | "week";
+export type Group = "overdue" | "today" | "in3days" | "in2weeks" | "later";
 
 export type TodayItem = {
   id: string;
@@ -11,8 +11,8 @@ export type TodayItem = {
   subtitle: string;
   searchText: string;
   priority: Priority | null;
-  /** Null when due more than 7 days out (kept only to count it as done today). */
-  group: Group | null;
+  /** Every follow-up with a due date has a group. */
+  group: Group;
   dueLabel: string;
   /** Sort key: due timestamp. */
   dueAt: number;
@@ -22,13 +22,14 @@ export type TodayItem = {
   doneToday: boolean;
 };
 
-/** Which group a due date falls into, or null if it is more than 7 days out. */
-export function groupFor(due: Date, today: Date): Group | null {
+/** Which group a due date falls into, by whole days from today. */
+export function groupFor(due: Date, today: Date): Group {
   const diff = daysBetween(today, due);
   if (diff < 0) return "overdue";
   if (diff === 0) return "today";
-  if (diff <= 7) return "week";
-  return null;
+  if (diff <= 3) return "in3days";
+  if (diff <= 14) return "in2weeks";
+  return "later";
 }
 
 export function dueLabel(due: string, today: Date): string {
@@ -37,7 +38,8 @@ export function dueLabel(due: string, today: Date): string {
   if (diff === -1) return "Yesterday";
   if (diff < 0) return `${-diff} days late`;
   if (diff === 0) return hasTime ? formatTime(date) : "Today";
-  return formatWeekday(date);
+  if (diff <= 6) return formatWeekday(date);
+  return formatShortDate(date);
 }
 
 function subtitleFor(b: BusinessSummary | undefined) {
@@ -46,7 +48,7 @@ function subtitleFor(b: BusinessSummary | undefined) {
   return contact ? `${b.name} · ${contact}` : b.name;
 }
 
-/** Follow-ups due up to 7 days from today (open or done), plus any done today, sorted by due time. */
+/** Open follow-ups with a due date, plus any done today, sorted by due time. */
 export function buildTodayItems(followUps: FollowUp[], businesses: BusinessSummary[], todayKey: DayKey): TodayItem[] {
   const today = dateFromKey(todayKey);
   const byId = new Map(businesses.map((b) => [b.id, b]));
@@ -58,7 +60,6 @@ export function buildTodayItems(followUps: FollowUp[], businesses: BusinessSumma
     if (f.done && !doneToday) continue;
     const { date } = parseLocal(f.due);
     const group = groupFor(date, today);
-    if (!group && !doneToday) continue;
     items.push({
       id: f.id,
       action: f.action,
